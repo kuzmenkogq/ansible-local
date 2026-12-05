@@ -23,17 +23,17 @@ sudo apt install -y ansible ansible-lint
 
 ```
 ansible-local/
-├── ansible.cfg              # налаштування: інвентар, sudo
-├── inventory.ini            # localhost з ansible_connection=local
-├── requirements.yml         # колекції community.general, community.crypto, ansible.posix
-├── local.yml                # основний playbook
+├── ansible.cfg
+├── inventory.ini
+├── requirements.yml
+├── local.yml
 ├── group_vars/
-│   └── local.yml            # змінні проєкту
+│   └── local.yml
 ├── templates/
-│   ├── index.html.j2        # сторінка локального сайту
-│   ├── nginx_dev.conf.j2    # конфігурація сайту nginx
-│   └── ssh_config.j2        # ~/.ssh/config
-└── report/                  # матеріали звіту (виводи команд і скріншоти)
+│   ├── index.html.j2
+│   ├── nginx_dev.conf.j2
+│   └── ssh_config.j2
+└── report/
 ```
 
 ## Запуск
