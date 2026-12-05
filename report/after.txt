@@ -1,0 +1,23 @@
+ Static hostname: ws-kuzmenko
+       Icon name: computer-vm
+         Chassis: vm 💽
+      Machine ID: 246bd9421a9a4c0d9da68d5f5abcfabc
+         Boot ID: 43b96d9ecd6947aa8ccce499f3ec2f7e
+  Virtualization: oracle
+Operating System: Kali GNU/Linux Rolling
+          Kernel: Linux 7.1.5+kali-amd64
+    Architecture: x86-64
+ Hardware Vendor: innotek GmbH
+  Hardware Model: VirtualBox
+Hardware Version: 1.2
+Firmware Version: VirtualBox
+   Firmware Date: Fri 2006-12-01
+    Firmware Age: 20y 4d
+               Local time: Sat 2026-12-05 14:32:36 EET
+           Universal time: Sat 2026-12-05 12:32:36 UTC
+                 RTC time: Sat 2026-12-05 12:31:29
+                Time zone: Europe/Kyiv (EET, +0200)
+System clock synchronized: yes
+              NTP service: active
+          RTC in local TZ: no
+ufw: command not found (not installed)

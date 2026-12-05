@@ -1,0 +1,171 @@
+---
+- name: Налаштування локальної робочої станції
+  hosts: local
+
+  tasks:
+    - name: Встановити ім'я хоста
+      become: true
+      ansible.builtin.hostname:
+        name: "{{ workstation_hostname }}"
+      notify: Оновити факти
+
+    - name: Додати ім'я хоста в /etc/hosts
+      become: true
+      ansible.builtin.lineinfile:
+        path: /etc/hosts
+        regexp: '^127\.0\.1\.1\s'
+        line: "127.0.1.1 {{ workstation_hostname }}"
+        state: present
+
+    - name: Оновити факти після зміни імені хоста
+      ansible.builtin.meta: flush_handlers
+
+    - name: Встановити часовий пояс
+      become: true
+      community.general.timezone:
+        name: "{{ timezone }}"
+
+    - name: Згенерувати локаль
+      become: true
+      community.general.locale_gen:
+        name: "{{ system_locale }}"
+        state: present
+
+    - name: Оновити систему
+      become: true
+      ansible.builtin.apt:
+        upgrade: safe
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Встановити базові пакети
+      become: true
+      ansible.builtin.apt:
+        name: "{{ base_packages }}"
+        state: present
+
+    - name: Видалити непотрібні пакети
+      become: true
+      ansible.builtin.apt:
+        name: "{{ removed_packages }}"
+        state: absent
+
+    - name: Увімкнути та запустити unattended-upgrades
+      become: true
+      ansible.builtin.service:
+        name: unattended-upgrades
+        state: started
+        enabled: true
+      ignore_errors: "{{ ansible_check_mode }}"
+
+    - name: Створити каталоги розробника
+      ansible.builtin.file:
+        path: "{{ local_home }}/{{ item }}"
+        state: directory
+        mode: "0755"
+      loop: "{{ dev_dirs }}"
+
+    - name: Створити каталог ~/.ssh
+      ansible.builtin.file:
+        path: "{{ local_home }}/.ssh"
+        state: directory
+        mode: "0700"
+
+    - name: Згенерувати SSH-ключ ed25519
+      community.crypto.openssh_keypair:
+        path: "{{ local_home }}/.ssh/id_ed25519"
+        type: ed25519
+        comment: "{{ local_user }}@{{ workstation_hostname }}"
+        regenerate: never
+      register: ssh_key
+
+    - name: Розгорнути ~/.ssh/config
+      ansible.builtin.template:
+        src: ssh_config.j2
+        dest: "{{ local_home }}/.ssh/config"
+        mode: "0600"
+
+    - name: Показати публічний ключ
+      ansible.builtin.debug:
+        msg: "{{ ssh_key.public_key | default('ключ буде створено під час реального запуску') }}"
+
+    - name: Встановити nginx
+      become: true
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+
+    - name: Вимкнути сайт за замовчуванням
+      become: true
+      ansible.builtin.file:
+        path: /etc/nginx/sites-enabled/default
+        state: absent
+      notify: Reload nginx
+
+    - name: Створити каталог сайту
+      become: true
+      ansible.builtin.file:
+        path: "{{ nginx_dev_root }}"
+        state: directory
+        owner: "{{ local_user }}"
+        group: "{{ local_user }}"
+        mode: "0755"
+
+    - name: Розгорнути конфігурацію сайту dev
+      become: true
+      ansible.builtin.template:
+        src: nginx_dev.conf.j2
+        dest: /etc/nginx/sites-available/dev
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Reload nginx
+
+    - name: Увімкнути сайт dev
+      become: true
+      ansible.builtin.file:
+        src: /etc/nginx/sites-available/dev
+        dest: /etc/nginx/sites-enabled/dev
+        state: link
+      notify: Reload nginx
+      ignore_errors: "{{ ansible_check_mode }}"
+
+    - name: Увімкнути та запустити nginx
+      become: true
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+      ignore_errors: "{{ ansible_check_mode }}"
+
+    - name: Розгорнути сторінку index.html
+      ansible.builtin.template:
+        src: index.html.j2
+        dest: "{{ nginx_dev_root }}/index.html"
+        mode: "0644"
+      ignore_errors: "{{ ansible_check_mode }}"
+
+    - name: Застосувати зміни конфігурації nginx
+      ansible.builtin.meta: flush_handlers
+
+    - name: Перевірити, що сторінка відкривається
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ nginx_dev_port }}"
+        status_code: 200
+        return_content: true
+      register: page
+      ignore_errors: "{{ ansible_check_mode }}"
+
+    - name: Показати результат перевірки
+      ansible.builtin.debug:
+        msg: "http://127.0.0.1:{{ nginx_dev_port }} відповідає кодом {{ page.status | default('-') }}"
+
+  handlers:
+    - name: Оновити факти
+      ansible.builtin.setup:
+
+    - name: Reload nginx
+      become: true
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded

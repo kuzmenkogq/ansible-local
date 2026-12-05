@@ -1,0 +1,11 @@
+{# templates/index.html.j2 #}
+<!DOCTYPE html>
+<html lang="uk">
+<head><meta charset="utf-8"><title>Робоча станція {{ ansible_facts['hostname'] }}</title></head>
+<body>
+  <h1>{{ ansible_facts['hostname'] }} налаштовано через Ansible</h1>
+  <p>ОС: {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}</p>
+  <p>Користувач: {{ local_user }}</p>
+  <p>Виконав: {{ student_name }}</p>
+</body>
+</html>

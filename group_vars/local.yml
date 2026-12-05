@@ -1,0 +1,35 @@
+---
+student_name: "Кузьменко Георгій, ІСТ-23-1"
+local_user: "{{ lookup('env', 'USER') }}"
+local_home: "{{ lookup('env', 'HOME') }}"
+
+workstation_hostname: ws-kuzmenko
+timezone: Europe/Kyiv
+system_locale: uk_UA.UTF-8
+
+base_packages:
+  - htop
+  - curl
+  - git
+  - vim
+  - tree
+  - build-essential
+  - python3-venv
+  - unattended-upgrades
+removed_packages:
+  - telnet
+  - ftp
+
+dev_dirs:
+  - projects
+  - bin
+  - backups
+shell_aliases:
+  - { name: ll, command: "ls -alF" }
+  - { name: gs, command: "git status" }
+  - { name: update, command: "sudo apt update && sudo apt upgrade" }
+git_user_name: "Heorhii Kuzmenko"
+git_user_email: "your_email@example.com"
+
+nginx_dev_port: 8080
+nginx_dev_root: /var/www/dev

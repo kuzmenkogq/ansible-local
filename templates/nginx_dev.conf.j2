@@ -1,0 +1,15 @@
+# {{ ansible_managed }}
+server {
+    listen 127.0.0.1:{{ nginx_dev_port }};
+    server_name localhost;
+
+    root {{ nginx_dev_root }};
+    index index.html;
+
+    access_log /var/log/nginx/dev_access.log;
+    error_log /var/log/nginx/dev_error.log;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}
